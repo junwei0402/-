@@ -4,49 +4,245 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>學測英文單字 50 題雙模式挑戰</title>
+<script>
+  const fontLink = document.createElement("link");
+  fontLink.rel = "stylesheet";
+  fontLink.href = "https://fonts.googleapis" + ".com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap";
+  document.head.appendChild(fontLink);
+</script>
+
+
 <style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --card-border: rgba(255, 255, 255, 0.6);
+    --text-main: #2d3748;
+    --text-title: #1a202c;
+    --text-muted: #718096;
+    --box-bg: #f7fafc;
+    --box-border: #edf2f7;
+    --input-bg: #ffffff;
+    --input-border: #e2e8f0;
+    --opt-bg: #ffffff;
+    --opt-border: #e2e8f0;
+    --opt-hover-bg: #ebf4ff;
+    --opt-hover-border: #667eea;
+    --word-color: #2b6cb0;
+    --notice-bg: #ebf8ff;
+    --notice-border: #4299e1;
+    --notice-text: #2b6cb0;
+    --wrong-bg: #fff5f5;
+    --rank-1: #fefcbf;
+    --rank-2: #edf2f7;
+    --rank-3: #feebc8;
+  }
+
+  body.dark-mode {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    --card-bg: rgba(30, 41, 59, 0.94);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text-main: #e2e8f0;
+    --text-title: #f8fafc;
+    --text-muted: #94a3b8;
+    --box-bg: #0f172a;
+    --box-border: #334155;
+    --input-bg: #1e293b;
+    --input-border: #475569;
+    --opt-bg: #1e293b;
+    --opt-border: #334155;
+    --opt-hover-bg: #312e81;
+    --opt-hover-border: #818cf8;
+    --word-color: #60a5fa;
+    --notice-bg: rgba(30, 58, 138, 0.45);
+    --notice-border: #60a5fa;
+    --notice-text: #93c5fd;
+    --wrong-bg: rgba(127, 29, 29, 0.35);
+    --rank-1: rgba(202, 138, 4, 0.25);
+    --rank-2: rgba(148, 163, 184, 0.2);
+    --rank-3: rgba(180, 83, 9, 0.25);
+  }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; padding: 15px; color: #2d3748; }
-  .card { background: rgba(255, 255, 255, 0.96); width: 100%; max-width: 480px; padding: 26px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease-out; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  h2 { margin-top: 0; color: #1a202c; text-align: center; font-size: 24px; }
-  .info-tag { text-align: center; color: #718096; font-size: 14px; margin-bottom: 18px; }
+  body {
+    font-family: 'Poppins', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    color: var(--text-main);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .card {
+    position: relative;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    width: 100%;
+    max-width: 480px;
+    padding: 28px 26px;
+    border-radius: 22px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    animation: fadeIn 0.3s ease-out;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.2s, background 0.2s;
+    z-index: 100;
+  }
+  .theme-toggle:hover { transform: scale(1.08); }
+
+  h2 { margin-top: 0; color: var(--text-title); text-align: center; font-size: 24px; letter-spacing: 0.5px; }
+  .info-tag { text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 14px; }
+
+  .announcement-box {
+    background: var(--notice-bg);
+    border-left: 4px solid var(--notice-border);
+    color: var(--notice-text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   .mode-group { display: flex; gap: 10px; margin-bottom: 18px; }
-  .mode-btn { flex: 1; padding: 14px 10px; font-size: 16px; font-weight: 700; border: 2px solid #cbd5e0; border-radius: 12px; background: white; color: #4a5568; cursor: pointer; transition: all 0.2s; }
-  .mode-btn.active { border-color: #667eea; background: #ebf4ff; color: #4c51bf; box-shadow: 0 4px 10px rgba(102,126,234,0.2); }
-  input { width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px; border: 2px solid #e2e8f0; border-radius: 12px; outline: none; }
+  .mode-btn {
+    flex: 1; padding: 14px 10px; font-size: 16px; font-weight: 700;
+    border: 2px solid var(--opt-border); border-radius: 12px;
+    background: var(--opt-bg); color: var(--text-main); cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .mode-btn.active {
+    border-color: #667eea; background: var(--opt-hover-bg); color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+  }
+
+  input {
+    width: 100%; padding: 13px; margin-bottom: 14px; font-size: 16px;
+    border: 2px solid var(--input-border); border-radius: 12px;
+    background: var(--input-bg); color: var(--text-main); outline: none;
+    font-family: inherit;
+  }
   input:focus { border-color: #667eea; }
-  .primary-btn { width: 100%; padding: 14px; font-size: 17px; font-weight: 700; border: none; border-radius: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; cursor: pointer; box-shadow: 0 4px 15px rgba(102,126,234,0.4); }
+
+  .primary-btn {
+    width: 100%; padding: 14px; font-size: 17px; font-weight: 700;
+    border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; cursor: pointer; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    font-family: inherit; transition: transform 0.15s;
+  }
   .primary-btn:active { transform: scale(0.98); }
-  .progress-wrapper { width: 100%; height: 10px; background: #edf2f7; border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+
+  .progress-wrapper { width: 100%; height: 10px; background: var(--box-border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
   .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.25s ease; }
-  .status-bar { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #4a5568; margin-bottom: 10px; }
-  .word-box { background: #f7fafc; border-radius: 16px; padding: 24px 15px; margin: 14px 0 18px; text-align: center; border: 1px solid #edf2f7; }
-  #question-word { font-size: 32px; font-weight: 700; color: #2b6cb0; margin: 0; word-break: break-word; }
-  .opt-btn { width: 100%; padding: 13px 16px; margin: 7px 0; font-size: 16px; font-weight: 500; border: 2px solid #e2e8f0; border-radius: 12px; background: white; color: #2d3748; text-align: left; cursor: pointer; transition: all 0.15s; }
-  .opt-btn:hover:not(:disabled) { border-color: #667eea; background: #ebf4ff; }
+  .status-bar { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
+
+  .word-box {
+    background: var(--box-bg);
+    border-radius: 16px;
+    padding: 24px 15px;
+    margin: 14px 0 18px;
+    text-align: center;
+    border: 1px solid var(--box-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  #question-word { font-size: 32px; font-weight: 700; color: var(--word-color); margin: 0; word-break: break-word; }
+
+  .speak-btn {
+    background: rgba(102, 126, 234, 0.15);
+    border: none;
+    color: var(--word-color);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .speak-btn:hover { background: rgba(102, 126, 234, 0.28); transform: scale(1.1); }
+  .speak-btn:active { transform: scale(0.92); }
+
+  .opt-btn {
+    width: 100%; padding: 13px 16px; margin: 7px 0; font-size: 16px; font-weight: 500;
+    border: 2px solid var(--opt-border); border-radius: 12px;
+    background: var(--opt-bg); color: var(--text-main); text-align: left;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--opt-hover-border); background: var(--opt-hover-bg); }
   .opt-btn.correct { background: #c6f6d5 !important; border-color: #38a169 !important; color: #22543d !important; font-weight: 700; }
   .opt-btn.wrong { background: #fed7d7 !important; border-color: #e53e3e !important; color: #742a2a !important; animation: shake 0.3s; }
-  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-  th { color: #718096; padding-bottom: 8px; border-bottom: 2px solid #edf2f7; text-align: left; }
-  td { padding: 9px 4px; border-bottom: 1px solid #edf2f7; }
-  .rank-1 { background: #fefcbf; font-weight: 700; }
-  .rank-2 { background: #edf2f7; font-weight: 600; }
-  .rank-3 { background: #feebc8; font-weight: 600; }
+  th { color: var(--text-muted); padding-bottom: 8px; border-bottom: 2px solid var(--box-border); text-align: left; }
+  td { padding: 9px 4px; border-bottom: 1px solid var(--box-border); }
+  .rank-1 { background: var(--rank-1); font-weight: 700; }
+  .rank-2 { background: var(--rank-2); font-weight: 600; }
+  .rank-3 { background: var(--rank-3); font-weight: 600; }
+
   .rank-img { max-width: 170px; max-height: 170px; border-radius: 12px; margin: 10px auto 5px; display: block; object-fit: contain; }
-  .wrong-section { text-align: left; margin: 18px 0; border-top: 2px dashed #e2e8f0; padding-top: 15px; }
+  .wrong-section { text-align: left; margin: 18px 0; border-top: 2px dashed var(--box-border); padding-top: 15px; }
   .wrong-list { max-height: 280px; overflow-y: auto; padding-right: 4px; }
-  .wrong-item { background: #fff5f5; border-left: 4px solid #e53e3e; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
-  .wrong-q { font-weight: 700; font-size: 16px; color: #2d3748; margin-bottom: 4px; }
-  .wrong-ans-bad { color: #c53030; text-decoration: line-through; margin-right: 10px; }
-  .wrong-ans-good { color: #2f855a; font-weight: 700; }
+  .wrong-item { background: var(--wrong-bg); border-left: 4px solid #e53e3e; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+  .wrong-q { font-weight: 700; font-size: 16px; color: var(--text-title); margin-bottom: 4px; }
+  .wrong-ans-bad { color: #e53e3e; text-decoration: line-through; margin-right: 10px; }
+  .wrong-ans-good { color: #38a169; font-weight: 700; }
 </style>
 </head>
 <body>
 
+<button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="切換深色/淺色模式">🌙</button>
+
 <div class="card" id="start-screen">
   <h2>🎓 學測單字 50 題挑戰</h2>
+  
+  <div class="announcement-box" id="announcement-box" style="display:none;">
+    <span>📢</span>
+    <div id="announcement-text"></div>
+  </div>
+
   <p class="info-tag">👉請先選擇挑戰模式👈</p>
   <p id="loading-msg" style="text-align:center; color:#667eea; font-weight:600;">⏳ 題庫載入中，請稍候...</p>
   
@@ -60,7 +256,7 @@
   <div id="mode-content" style="display:none; animation: fadeIn 0.25s ease-out;">
     <input type="text" id="player-name" placeholder="輸入你的暱稱" required>
     <button class="primary-btn" onclick="startQuiz()">🚀 開始挑戰</button>
-    <h3 id="lb-title" style="margin: 22px 0 5px; font-size: 16px;">🏆 即時排行榜</h3>
+    <h3 id="lb-title" style="margin: 22px 0 5px; font-size: 16px; color: var(--text-title);">🏆 即時排行榜</h3>
     <table id="leaderboard-table">
       <thead><tr><th>名次</th><th>玩家</th><th>分數</th><th>耗時</th></tr></thead>
       <tbody></tbody>
@@ -75,30 +271,70 @@
     <span id="live-score" style="color:#3182ce;">得分：0</span>
   </div>
   <div class="progress-wrapper"><div class="progress-bar" id="progress-bar"></div></div>
-  <div class="word-box"><h2 id="question-word">Word</h2></div>
+  <div class="word-box">
+    <h2 id="question-word">Word</h2>
+    <button class="speak-btn" id="speak-btn" onclick="speakCurrentWord()" title="聆聽單字發音">🔊</button>
+  </div>
   <div id="options-container"></div>
 </div>
 
 <div class="card" id="result-screen" style="display:none; text-align:center;">
   <h2 id="rank-title">🎉 測驗完成！</h2>
   <img id="rank-image" class="rank-img" src="" alt="級距圖片">
-  <div style="background:#f7fafc; padding:16px; border-radius:16px; margin:12px 0;">
-    <p style="margin:0 0 4px; font-size:14px; color:#4a5568;">最終得分（<span id="result-mode-tag">看英選中</span>）</p>
+  <div style="background:var(--box-bg); border:1px solid var(--box-border); padding:16px; border-radius:16px; margin:12px 0;">
+    <p style="margin:0 0 4px; font-size:14px; color:var(--text-muted);">最終得分（<span id="result-mode-tag">看英選中</span>）</p>
     <div style="font-size:38px; font-weight:700; color:#667eea;"><span id="final-score">0</span> <span style="font-size:18px;">/ 100</span></div>
     <p style="margin:6px 0 0; font-size:14px; color:#e53e3e; font-weight:600;">⏱️ 總耗時：<span id="final-time">0</span></p>
   </div>
-  <p id="upload-status" style="font-size:13px; color:#718096; margin: 8px 0;">正在上傳成績至排行榜...</p>
-  
+  <p id="upload-status" style="font-size:13px; color:var(--text-muted); margin: 8px 0;">正在上傳成績至排行榜...</p>
   <div class="wrong-section" id="wrong-section">
-    <h3 id="wrong-header" style="margin: 0 0 10px; font-size: 16px; color: #c53030;">📝 本次錯題訂正</h3>
+    <h3 id="wrong-header" style="margin: 0 0 10px; font-size: 16px; color: #e53e3e;">📝 本次錯題訂正</h3>
     <div class="wrong-list" id="wrong-list"></div>
   </div>
-
   <button class="primary-btn" onclick="location.reload()">✅ 錯題閱讀完畢，再來一次</button>
 </div>
-
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxmqnznaDW4HOsotbLjWBcOtfeE5lMmNoR_9UxeNHFXkf3pmjFY4ROns98yZr8KZ_vI/exec";
+// ==========================================
+// 📢 【公告設定區】以後要改公告直接改這裡的文字即可！
+// 若不想顯示公告，請改成 "" (空字串)
+// ==========================================
+const ANNOUNCEMENT_TEXT = "新改版";
+const AUTO_SPEAK_ON_NEW_QUESTION = true; // true=出題自動念英文 / false=按喇叭才念
+// ==========================================
+
+if (ANNOUNCEMENT_TEXT.trim() !== "") {
+  document.getElementById("announcement-text").innerHTML = ANNOUNCEMENT_TEXT;
+  document.getElementById("announcement-box").style.display = "flex";
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem("gsat_theme");
+  if (savedTheme === "dark") {
+    document.body.classList.add("dark-mode");
+    document.getElementById("theme-btn").innerText = "☀️";
+  }
+}
+function toggleTheme() {
+  const isDark = document.body.classList.toggle("dark-mode");
+  document.getElementById("theme-btn").innerText = isDark ? "☀️" : "🌙";
+  localStorage.setItem("gsat_theme", isDark ? "dark" : "light");
+}
+initTheme();
+
+let currentEnglishWord = "";
+function speakWord(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.95;
+  window.speechSynthesis.speak(utterance);
+}
+function speakCurrentWord() {
+  speakWord(currentEnglishWord);
+}
+
+const API_URL = "https://script.google" + ".com/macros/s/AKfycbxmqnznaDW4HOsotbLjWBcOtfeE5lMmNoR_9UxeNHFXkf3pmjFY4ROns98yZr8KZ_vI/exec";
 const QUIZ_COUNT = 50;
 const POINTS_PER_QUESTION = 2;
 
@@ -138,7 +374,6 @@ function selectMode(mode) {
   currentMode = mode;
   document.getElementById("btn-en2zh").classList.toggle("active", mode === "en2zh");
   document.getElementById("btn-zh2en").classList.toggle("active", mode === "zh2en");
-  
   const modeTitle = (mode === "en2zh") ? "看英選中" : "看中選英";
   document.getElementById("lb-title").innerText = "🏆 " + modeTitle + " 排行榜（前 10 名）";
   document.getElementById("mode-content").style.display = "block";
@@ -155,7 +390,7 @@ function formatTime(sec) {
 function renderLeaderboard(list) {
   const tbody = document.querySelector("#leaderboard-table tbody");
   if (!list || list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#a0aec0;">此模式尚無紀錄，快來搶頭香！</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">此模式尚無紀錄，快來搶頭香！</td></tr>';
     return;
   }
   const medals = ["🥇", "🥈", "🥉"];
@@ -171,17 +406,17 @@ function startQuiz() {
   playerName = document.getElementById("player-name").value.trim();
   if (!playerName) return alert("請先輸入暱稱！");
   if (wordBank.length < 4) return alert("題庫單字數量不足 4 個！");
-  
+
   wrongRecords = [];
   const totalQuestions = Math.min(QUIZ_COUNT, wordBank.length);
   quizList = [...wordBank].sort(() => 0.5 - Math.random()).slice(0, totalQuestions);
-  
+
   startTime = Date.now();
   timerInterval = setInterval(() => {
     const elapsed = Math.floor((Date.now() - startTime) / 1000);
     document.getElementById("live-timer").innerText = "⏱️ " + elapsed + " 秒";
   }, 1000);
-  
+
   document.getElementById("start-screen").style.display = "none";
   document.getElementById("quiz-screen").style.display = "block";
   showQuestion();
@@ -192,24 +427,33 @@ function showQuestion() {
   const currentItem = quizList[currentIdx];
   const questionText = (currentMode === "en2zh") ? currentItem.word : currentItem.meaning;
   const correctAnswer = (currentMode === "en2zh") ? currentItem.meaning : currentItem.word;
-  
+
+  currentEnglishWord = currentItem.word;
+  const speakBtn = document.getElementById("speak-btn");
+  if (currentMode === "en2zh") {
+    speakBtn.style.display = "inline-flex";
+    if (AUTO_SPEAK_ON_NEW_QUESTION) speakWord(currentEnglishWord);
+  } else {
+    speakBtn.style.display = "none";
+  }
+
   document.getElementById("progress-bar").style.width = ((currentIdx / quizList.length) * 100) + "%";
   document.getElementById("progress").innerText = "第 " + (currentIdx + 1) + " / " + quizList.length + " 題";
   document.getElementById("live-score").innerText = "得分：" + score;
   document.getElementById("question-word").innerText = questionText;
-  
+
   const poolField = (currentMode === "en2zh") ? "meaning" : "word";
   const allOthers = [...new Set(wordBank.filter(item => item[poolField] !== correctAnswer).map(item => item[poolField]))];
   const wrongOptions = allOthers.sort(() => 0.5 - Math.random()).slice(0, 3);
   const options = [correctAnswer, ...wrongOptions].sort(() => 0.5 - Math.random());
-  
+
   const container = document.getElementById("options-container");
   container.innerHTML = "";
   const labels = ["A", "B", "C", "D"];
-  
   options.forEach((optText, idx) => {
     const btn = document.createElement("button");
     btn.className = "opt-btn";
+    btn.dataset.val = optText;
     btn.innerText = labels[idx] + ". " + optText;
     btn.onclick = () => checkAnswer(btn, questionText, optText, correctAnswer);
     container.appendChild(btn);
@@ -219,42 +463,51 @@ function showQuestion() {
 function checkAnswer(clickedBtn, questionText, selectedText, correctText) {
   if (isAnswering) return;
   isAnswering = true;
-
   const allBtns = document.querySelectorAll(".opt-btn");
   allBtns.forEach(b => b.disabled = true);
+
+  if (currentMode === "zh2en") {
+    speakWord(currentEnglishWord);
+  }
 
   if (selectedText === correctText) {
     clickedBtn.classList.add("correct");
     score += POINTS_PER_QUESTION;
   } else {
     clickedBtn.classList.add("wrong");
-    allBtns.forEach(b => { if (b.innerText.includes(correctText)) b.classList.add("correct"); });
+    allBtns.forEach(b => {
+      if (b.dataset.val === correctText) b.classList.add("correct");
+    });
     wrongRecords.push({ q: questionText, wrong: selectedText, right: correctText });
   }
 
   setTimeout(() => {
     currentIdx++;
-    if (currentIdx < quizList.length) { showQuestion(); } else { endQuiz(); }
-  }, 450);
+    if (currentIdx < quizList.length) {
+      showQuestion();
+    } else {
+      endQuiz();
+    }
+  }, 550);
 }
 
 function endQuiz() {
   clearInterval(timerInterval);
   totalSeconds = Math.floor((Date.now() - startTime) / 1000);
-  
+
   const rankImg = document.getElementById("rank-image");
   const rankTitle = document.getElementById("rank-title");
   if (score >= 90) {
-    rankTitle.innerText = "👑 單字之神！太強啦！";
+    rankTitle.innerText = "👑 單字之神！太強了...嗎？";
     rankImg.src = "rank_s.png";
   } else if (score >= 70) {
-    rankTitle.innerText = "🔥 實力堅強！表現優秀！";
+    rankTitle.innerText = "🔥 實力堅強！表現優秀？";
     rankImg.src = "rank_a.png";
   } else if (score >= 60) {
-    rankTitle.innerText = "👍 順利及格！繼續保持！";
+    rankTitle.innerText = "👍 繼續努力，剩沒幾天";
     rankImg.src = "rank_b.png";
   } else {
-    rankTitle.innerText = "💪 再接再厲！多背幾次就會了！";
+    rankTitle.innerText = "💪 要加油啦";
     rankImg.src = "rank_c.png";
   }
   rankImg.onerror = function() { this.style.display = "none"; };
@@ -262,15 +515,15 @@ function endQuiz() {
   const wrongListEl = document.getElementById("wrong-list");
   const wrongHeaderEl = document.getElementById("wrong-header");
   if (wrongRecords.length === 0) {
-    wrongHeaderEl.style.color = "#2f855a";
+    wrongHeaderEl.style.color = "#38a169";
     wrongHeaderEl.innerText = "🎉 太神啦！本次測驗全對無錯題！";
     wrongListEl.innerHTML = "";
   } else {
     wrongHeaderEl.innerText = "📝 本次錯題訂正（共 " + wrongRecords.length + " 題）";
-    wrongListEl.innerHTML = wrongRecords.map((item, idx) => 
+    wrongListEl.innerHTML = wrongRecords.map((item, idx) =>
       '<div class="wrong-item">' +
-        '<div class="wrong-q">' + (idx + 1) + '. ' + item.q + '</div>' +
-        '<div><span class="wrong-ans-bad">你的答案：' + item.wrong + '</span> <span class="wrong-ans-good">✔ 正解：' + item.right + '</span></div>' +
+      '<div class="wrong-q">' + (idx + 1) + '. ' + item.q + '</div>' +
+      '<div><span class="wrong-ans-bad">你的答案：' + item.wrong + '</span> <span class="wrong-ans-good">✔ 正解：' + item.right + '</span></div>' +
       '</div>'
     ).join("");
   }
@@ -280,7 +533,7 @@ function endQuiz() {
   document.getElementById("result-mode-tag").innerText = (currentMode === "en2zh") ? "看英選中" : "看中選英";
   document.getElementById("final-score").innerText = score;
   document.getElementById("final-time").innerText = formatTime(totalSeconds);
-  
+
   fetch(API_URL, {
     method: "POST",
     body: JSON.stringify({ mode: currentMode, name: playerName, score: score, duration: totalSeconds })
@@ -293,4 +546,3 @@ function endQuiz() {
 </script>
 </body>
 </html>
-
